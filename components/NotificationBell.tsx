@@ -25,7 +25,7 @@ export default function NotificationBell({ hasNew, items }: { hasNew: boolean; i
     const next = !open;
     setOpen(next);
     if (next && dot) {
-      setDot(false); // titik merah hilang setelah lonceng dibuka
+      setDot(false); // the red dot disappears once the bell is opened
       startTransition(() => {
         void markNotificationsSeen();
       });
@@ -37,7 +37,7 @@ export default function NotificationBell({ hasNew, items }: { hasNew: boolean; i
       <button
         type="button"
         onClick={toggle}
-        aria-label="Notifikasi"
+        aria-label="Notifications"
         className="relative grid size-10 place-items-center rounded-full text-white/70 transition hover:text-white"
       >
         <BellIcon />
@@ -46,9 +46,9 @@ export default function NotificationBell({ hasNew, items }: { hasNew: boolean; i
 
       {open && (
         <div className="absolute right-0 top-12 z-50 w-[min(20rem,90vw)] rounded-xl bg-[#101018] p-2 shadow-2xl ring-1 ring-white/10">
-          <p className="px-3 py-2 text-sm font-bold">Game terbaru</p>
+          <p className="px-3 py-2 text-sm font-bold">Latest games</p>
           {items.length === 0 ? (
-            <p className="px-3 pb-3 text-sm text-white/60">Belum ada game.</p>
+            <p className="px-3 pb-3 text-sm text-white/60">No games yet.</p>
           ) : (
             <ul>
               {items.map((g) => (
@@ -60,7 +60,7 @@ export default function NotificationBell({ hasNew, items }: { hasNew: boolean; i
                   >
                     <GameCover src={g.coverImage} title={g.title} className="size-11 shrink-0 rounded-md" />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold">{g.title}</span>
-                    {g.isNew && <span className="rounded-full bg-[#2f6bff] px-2 py-0.5 text-[10px] font-bold">BARU</span>}
+                    {g.isNew && <span className="rounded-full bg-[#2f6bff] px-2 py-0.5 text-[10px] font-bold">NEW</span>}
                   </Link>
                 </li>
               ))}

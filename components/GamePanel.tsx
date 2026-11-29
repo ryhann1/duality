@@ -5,7 +5,7 @@ import GameCover from "./GameCover";
 import { CloseIcon } from "./icons";
 import type { GameCard } from "./types";
 
-export type PanelTab = "koleksi" | "simpan";
+export type PanelTab = "koleksi" | "simpan"; // internal keys (used by AppShell), not shown to users
 
 export default function GamePanel({
   tab,
@@ -21,8 +21,8 @@ export default function GamePanel({
   collection: GameCard[];
 }) {
   const list = tab === "simpan" ? saved : collection;
-  const heading = tab === "simpan" ? "Game yang disimpan" : "Koleksi game";
-  const empty = tab === "simpan" ? "Belum ada game yang disimpan." : "Koleksi kamu masih kosong.";
+  const heading = tab === "simpan" ? "Saved games" : "Your collection";
+  const empty = tab === "simpan" ? "No saved games yet." : "Your collection is empty.";
 
   const tabBtn = (t: PanelTab, label: string) => (
     <button
@@ -40,10 +40,10 @@ export default function GamePanel({
     <aside className="fixed inset-x-2 bottom-16 top-[60px] z-30 flex flex-col overflow-hidden rounded-xl bg-[#0b0b10] md:static md:inset-auto md:z-auto md:w-[340px] md:shrink-0">
       <div className="flex items-center justify-between px-5 pt-5">
         <div className="flex gap-5">
-          {tabBtn("koleksi", "Koleksi")}
-          {tabBtn("simpan", "Simpan")}
+          {tabBtn("koleksi", "Collection")}
+          {tabBtn("simpan", "Saved")}
         </div>
-        <button type="button" onClick={onClose} aria-label="Tutup panel" className="text-white/70 hover:text-white">
+        <button type="button" onClick={onClose} aria-label="Close panel" className="text-white/70 hover:text-white">
           <CloseIcon />
         </button>
       </div>

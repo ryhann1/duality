@@ -9,7 +9,7 @@ export default function SearchBox() {
   const sp = useSearchParams();
   const [value, setValue] = useState(sp.get("q") ?? "");
 
-  // Cari otomatis setelah berhenti mengetik
+  // Search automatically after the user stops typing
   useEffect(() => {
     const t = setTimeout(() => {
       const next = value.trim();
@@ -29,12 +29,12 @@ export default function SearchBox() {
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Cari game..."
-        aria-label="Cari game"
+        placeholder="Search games..."
+        aria-label="Search games"
         className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/40"
       />
       {value && (
-        <button type="button" onClick={() => setValue("")} aria-label="Hapus pencarian" className="text-white/70 hover:text-white">
+        <button type="button" onClick={() => setValue("")} aria-label="Clear search" className="text-white/70 hover:text-white">
           <CloseIcon width={20} height={20} />
         </button>
       )}
