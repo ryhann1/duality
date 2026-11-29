@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // URL diatur di prisma.config.ts (Prisma 7)
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum GameStatus {
+  COMING_SOON
+  AVAILABLE
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DONE
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(100)
+  email       String    @unique @db.VarChar(100)
+  password    String    @db.VarChar(255) // hash bcrypt
+  role        Role      @default(USER)
+  notifSeenAt DateTime? // terakhir kali lonceng dibuka (titik merah)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  games      Game[]
+  reports    Report[]
+  savedGames SavedGame[]
+  collection CollectionGame[]
+
+  @@map("users")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(120)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  games Game[]
+
+  @@map("categories")
+}
+
+model Game {
+  id          Int        @id @default(autoincrement())
+  categoryId  Int
+  userId      Int
+  title       String     @db.VarChar(150)
+  slug        String     @unique @db.VarChar(170)
+  description String     @db.Text
+  coverImage  String?    @db.VarChar(255)
+  itchUrl     String     @db.VarChar(255)
+  status      GameStatus @default(COMING_SOON)
+  isFeatured  Boolean    @default(false)
+  releaseDate DateTime?  @db.Date
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  images      GameImage[]
+  savedBy     SavedGame[]
+  collectedBy CollectionGame[]
+
+  @@index([categoryId])
+  @@index([title])
+  @@index([createdAt])
+  @@map("games")
+}
+
+model GameImage {
+  id        Int      @id @default(autoincrement())
+  gameId    Int
+  imagePath String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@map("game_images")
+}
+
+model Report {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  title       String       @db.VarChar(150)
+  description String       @db.Text
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+// Game yang disimpan user (tab "Simpan")
+model SavedGame {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  gameId    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@map("saved_games")
+}
+
+// Koleksi game user (tab "Koleksi" / Library)
+model CollectionGame {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  gameId    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@map("collection_games")
+}
