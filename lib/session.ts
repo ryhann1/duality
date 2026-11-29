@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 
@@ -47,6 +48,11 @@ export async function getSessionUserId(): Promise<number | null> {
   const a = Buffer.from(sig);
   const b = Buffer.from(sign(payload));
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  // cacheComponents: the current time may only be read at request time, never while prerendering.
+  // (Keep this OUTSIDE the try/catch below, otherwise the catch would swallow it.)
+  await connection();
+
   try {
     const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (typeof uid !== "number" || typeof exp !== "number") return null;

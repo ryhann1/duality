@@ -22,6 +22,7 @@ export default async function UserShell({ children }: { children: React.ReactNod
     <AppShell
       userName={user?.name ?? "Guest"}
       isGuest={!user}
+      isAdmin={user?.role === "ADMIN"}
       hasNew={hasNew}
       notifItems={notifItems}
       saved={saved}

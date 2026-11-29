@@ -43,7 +43,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const keep = { name, email };
   if (name.length < 3) return { error: "Username must be at least 3 characters.", ...keep };
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", ...keep };
-  if (password.length < 8) return { error: "Password must be at least 8 characters.", ...keep };
+  if (password.length < 6) return { error: "Password must be at least 6 characters.", ...keep };
   if (password !== confirm) return { error: "Passwords do not match.", ...keep };
 
   const exists = await prisma.user.findUnique({ where: { email }, select: { id: true } });

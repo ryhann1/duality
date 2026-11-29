@@ -1,25 +1,42 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Syne } from "next/font/google";
 import Brand from "../components/Brand";
+import { display } from "../lib/fonts";
 import { getSessionUser } from "../lib/session";
 import { logoutAction } from "./(auth)/actions";
 
-const display = Syne({ subsets: ["latin"], weight: "800" });
-
 export const metadata = { title: "Duality — Latest Game Releases" };
 
+// Animasi halus. Otomatis mati untuk pengguna yang mengaktifkan "reduce motion".
+const ANIMATIONS = `
+@keyframes dq-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes dq-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dq-breathe { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+@keyframes dq-pulse { 0% { box-shadow: 0 0 0 0 rgba(47,107,255,.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(47,107,255,0); } }
+@keyframes dq-drift { from { background-position: 0 0; } to { background-position: 64px 64px; } }
+.dq-rise { animation: dq-rise .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
+.dq-fade { animation: dq-fade .9s ease-out both; }
+.dq-glow { animation: dq-breathe 9s ease-in-out infinite; }
+.dq-dot { animation: dq-pulse 2.4s ease-out infinite; }
+.dq-grid { animation: dq-drift 50s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dq-rise, .dq-fade, .dq-glow, .dq-dot, .dq-grid { animation: none; }
+}
+`;
+
+const delay = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
+
 const ghost =
-  "inline-flex h-10 items-center rounded-[10px] border border-white/15 bg-white/5 px-[18px] text-sm font-semibold text-white transition hover:border-white/30";
+  "inline-flex h-9 items-center rounded-[10px] border border-white/15 bg-white/5 px-4 text-sm font-semibold text-white transition hover:border-white/30";
 const solid =
-  "inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-brand px-[18px] text-sm font-semibold text-white transition hover:brightness-110";
+  "inline-flex h-9 cursor-pointer items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-white transition hover:brightness-110";
 
 async function NavActions() {
   const user = await getSessionUser();
 
   if (user) {
     return (
-      <div className="flex min-w-[150px] items-center justify-end gap-2.5">
+      <div className="flex min-w-[150px] items-center justify-end gap-2">
         <Link href="/home" className={ghost}>Home</Link>
         <form action={logoutAction}>
           <button type="submit" className={solid}>Logout</button>
@@ -29,7 +46,7 @@ async function NavActions() {
   }
 
   return (
-    <div className="flex min-w-[150px] items-center justify-end gap-2.5">
+    <div className="flex min-w-[150px] items-center justify-end gap-2">
       <Link href="/login" className={ghost}>Login</Link>
       <Link href="/register" className={solid}>Register</Link>
     </div>
@@ -39,21 +56,27 @@ async function NavActions() {
 export default function LandingPage() {
   return (
     <div className="relative min-h-dvh overflow-hidden bg-black text-white">
-      <header className="relative z-10 flex h-[78px] items-center justify-between border-b border-white/10 px-4 sm:px-8 lg:px-24">
-        <Brand className="inline-flex items-center gap-2.5 text-xl font-bold" />
+      <style>{ANIMATIONS}</style>
+
+      <header className="dq-fade relative z-10 flex h-[68px] items-center justify-between border-b border-white/10 px-4 sm:px-8 lg:px-24">
+        <Brand className="inline-flex items-center gap-2.5 text-lg" size={28} />
         <Suspense fallback={<div className="min-w-[150px]" aria-hidden="true" />}>
           <NavActions />
         </Suspense>
       </header>
 
+      {/* glow biru yang "bernapas" pelan */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[60px] flex justify-center">
+        <div
+          className="dq-glow h-[640px] w-[min(900px,130vw)]"
+          style={{ background: "radial-gradient(closest-side, rgba(47,107,255,0.24), transparent)" }}
+        />
+      </div>
+
+      {/* grid tipis yang bergeser sangat lambat */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[70px] h-[760px] w-[min(1000px,130vw)] -translate-x-1/2"
-        style={{ background: "radial-gradient(closest-side, rgba(47,107,255,0.24), transparent)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 top-[78px]"
+        className="dq-grid pointer-events-none absolute inset-x-0 bottom-0 top-[68px]"
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
@@ -63,22 +86,25 @@ export default function LandingPage() {
         }}
       />
 
-      <main className="relative z-10 flex flex-col items-center px-5 pb-24 pt-14 text-center sm:pt-20">
-        <p className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-[18px] py-2 text-[0.82rem] text-[#7da2ff]">
-          <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+      <main className="relative z-10 flex flex-col items-center px-5 pb-20 pt-12 text-center sm:pt-16">
+        <p
+          className="dq-rise inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-[0.8rem] text-[#7da2ff]"
+          style={delay(0.05)}
+        >
+          <span className="dq-dot size-2 rounded-full bg-brand" aria-hidden="true" />
           Latest game releases
         </p>
 
         <h1
-          className={`${display.className} mt-10 flex flex-col font-extrabold leading-none tracking-tight`}
-          style={{ fontSize: "clamp(2.6rem, 9.5vw, 7rem)" }}
+          className={`${display.className} mt-8 flex flex-col font-extrabold leading-[1.02] tracking-tight`}
+          style={{ fontSize: "clamp(2.1rem, 6.4vw, 4.6rem)" }}
         >
-          <span className="text-[#6f98ff]">Discover</span>
-          <span className="text-[#6f98ff]">New Game</span>
-          <span className="text-[#ececee]">Releases.</span>
+          <span className="dq-rise text-[#6f98ff]" style={delay(0.12)}>Discover</span>
+          <span className="dq-rise text-[#6f98ff]" style={delay(0.22)}>New Game</span>
+          <span className="dq-rise text-[#ececee]" style={delay(0.32)}>Releases.</span>
         </h1>
 
-        <p className="mt-8 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+        <p className="dq-rise mt-6 max-w-xl text-base leading-relaxed text-white/60" style={delay(0.45)}>
           Search games, read the details, and open them straight on itch.io.
           <br />
           Sign up free to save games to your collection.
@@ -86,11 +112,13 @@ export default function LandingPage() {
 
         <Link
           href="/home"
-          className="mt-10 inline-flex h-14 items-center gap-2.5 rounded-xl bg-brand px-8 text-base font-bold text-white shadow-[0_10px_36px_rgba(47,107,255,0.4)] transition hover:brightness-110"
+          style={delay(0.58)}
+          className="dq-rise group mt-9 inline-flex h-12 items-center gap-2.5 rounded-xl bg-brand px-7 text-[0.95rem] font-bold text-white shadow-[0_10px_32px_rgba(47,107,255,0.4)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110"
         >
           Get Started
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+               className="transition-transform duration-200 group-hover:translate-x-1">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </Link>

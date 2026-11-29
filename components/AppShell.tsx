@@ -14,6 +14,7 @@ import type { GameCard, NotifItem } from "./types";
 type Props = {
   userName: string;
   isGuest: boolean;
+  isAdmin?: boolean;
   hasNew: boolean;
   notifItems: NotifItem[];
   saved: GameCard[];
@@ -21,7 +22,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export default function AppShell({ userName, isGuest, hasNew, notifItems, saved, collection, children }: Props) {
+export default function AppShell({ userName, isGuest, isAdmin, hasNew, notifItems, saved, collection, children }: Props) {
   const [tab, setTab] = useState<PanelTab | null>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -92,6 +93,14 @@ export default function AppShell({ userName, isGuest, hasNew, notifItems, saved,
             </>
           ) : (
             <>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="hidden h-10 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/40 sm:inline-flex"
+                >
+                  Admin
+                </Link>
+              )}
               <div
                 title={userName}
                 className="grid size-10 place-items-center rounded-full bg-[#2f6bff] text-sm font-bold ring-2 ring-white"

@@ -40,7 +40,7 @@ export default function RegisterForm({ next }: { next: string }) {
       <label className={ui.label} htmlFor="password">Password</label>
       <input
         id="password" name="password" type="password" autoComplete="new-password"
-        placeholder="Create a password (min. 8 characters)" className={ui.input} required
+        placeholder="Create a password (min. 6 characters)" className={ui.input} required
       />
 
       <label className={ui.label} htmlFor="confirm">Confirm Password</label>

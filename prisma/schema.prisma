@@ -63,7 +63,7 @@ model Game {
   slug        String     @unique @db.VarChar(170)
   description String     @db.Text
   coverImage  String?    @db.VarChar(255)
-  itchUrl     String     @db.VarChar(255)
+  itchUrl     String?     @db.VarChar(255)
   status      GameStatus @default(COMING_SOON)
   isFeatured  Boolean    @default(false)
   releaseDate DateTime?  @db.Date
